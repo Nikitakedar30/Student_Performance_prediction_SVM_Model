@@ -5,14 +5,16 @@ from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
 
-# Load the trained SVM model
-MODEL_PATH = os.path.join(os.path.dirname(__file__), 'model.pkl')
+# Corrected filename to match your upload
+MODEL_PATH = os.path.join(os.path.dirname(__file__), 'Svm_model.pkl')
 
+# Safely attempt to load the model
 try:
     model = joblib.load(MODEL_PATH)
+    print("Model loaded successfully!")
 except Exception as e:
     model = None
-    print(f"Error loading model: {e}")
+    print(f"CRITICAL ERROR loading model: {e}")
 
 @app.route('/', methods=['GET'])
 def home():
@@ -20,8 +22,11 @@ def home():
 
 @app.route('/predict', methods=['POST'])
 def predict():
-    if not model:
-        return jsonify({'error': 'Model file not loaded.'}), 500
+    if model is None:
+        return jsonify({
+            'success': False, 
+            'error': 'Model file could not be loaded on the server. Please check Render logs.'
+        }), 200  # Return 200 so the UI displays the error message gracefully
 
     try:
         # Extract features in exact expected order (9 features)
@@ -42,10 +47,7 @@ def predict():
             previous_score, final_score
         ]])
 
-        # Model prediction
         prediction = model.predict(features)[0]
-        
-        # Binary prediction mapping
         result_text = "High / Pass Performance" if prediction == 1 else "Low / At-Risk Performance"
         badge_type = "success" if prediction == 1 else "warning"
 
@@ -57,7 +59,7 @@ def predict():
         })
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'success': False, 'error': str(e)}), 400
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
