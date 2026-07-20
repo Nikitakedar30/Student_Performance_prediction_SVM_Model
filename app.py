@@ -3,26 +3,26 @@ import pickle
 import numpy as np
 from flask import Flask, request, render_template_string, jsonify
 
+# Initialize Flask application
 app = Flask(__name__)
 
-# Model filename matching your pickle file
+# Model filename - exact match for your uploaded file
 MODEL_FILE = 'Svm_model.pkl'
 MODEL_PATH = os.path.join(os.path.dirname(__file__), MODEL_FILE)
 
-# Load the SVM model safely using pickle
+# Safely load the pickle model
 model = None
 try:
     if os.path.exists(MODEL_PATH):
         with open(MODEL_PATH, 'rb') as f:
             model = pickle.load(f)
-            print("Successfully loaded Svm_model.pkl via pickle!")
+            print(f"Successfully loaded {MODEL_FILE}")
     else:
-        print(f"Warning: {MODEL_FILE} not found at {MODEL_PATH}")
+        print(f"ERROR: {MODEL_FILE} not found at path: {MODEL_PATH}")
 except Exception as e:
-    print(f"Error loading pickle model: {e}")
+    print(f"Error loading model: {e}")
 
-
-# Single HTML Page Template with Built-in Styles & CSS Animations
+# Frontend User Interface Template with Built-in Animations & Glassmorphism Styling
 HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html lang="en">
@@ -52,7 +52,7 @@ HTML_TEMPLATE = """
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
 
-  <!-- Header -->
+  <!-- Navigation Bar -->
   <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
       <div class="flex items-center space-x-3">
@@ -61,24 +61,24 @@ HTML_TEMPLATE = """
         </div>
         <div>
           <h1 class="text-lg font-bold tracking-tight text-white leading-none">Student Intelligence Portal</h1>
-          <p class="text-xs text-slate-400 mt-0.5">SVM Predictive Analytics Engine</p>
+          <p class="text-xs text-slate-400 mt-0.5">SVM Predictive Model</p>
         </div>
       </div>
       <div class="flex items-center space-x-2">
         <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-full font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live Model
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Active
         </span>
       </div>
     </div>
   </header>
 
-  <!-- Main Grid Container -->
+  <!-- Main Content Layout -->
   <main class="max-w-6xl mx-auto px-6 py-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
     
     <!-- Input Form Section -->
     <div class="lg:col-span-7 bg-slate-900/50 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl animate-slide-up glow-effect">
       <h2 class="text-lg font-semibold mb-6 text-white flex items-center gap-2.5">
-        <i class="fa-solid fa-sliders text-indigo-400"></i> Predictor Parameters
+        <i class="fa-solid fa-sliders text-indigo-400"></i> Assessment Metrics
       </h2>
 
       <form id="prediction-form" class="space-y-4">
@@ -149,14 +149,14 @@ HTML_TEMPLATE = """
           </div>
         </div>
 
-        <button type="submit" id="btn-submit" class="w-full mt-6 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] transition duration-200 text-white font-semibold py-3 rounded-xl shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
-          <span>Evaluate Performance</span>
+        <button type="submit" class="w-full mt-6 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] transition duration-200 text-white font-semibold py-3 rounded-xl shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+          <span>Run Evaluation</span>
           <i class="fa-solid fa-arrow-right text-xs"></i>
         </button>
       </form>
     </div>
 
-    <!-- Prediction Output Card -->
+    <!-- Output Section -->
     <div class="lg:col-span-5 bg-slate-900/50 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl animate-slide-up flex flex-col justify-between min-h-[460px]">
       <div>
         <h2 class="text-lg font-semibold mb-6 text-white flex items-center gap-2.5">
@@ -167,7 +167,7 @@ HTML_TEMPLATE = """
           <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-2xl mb-4">
             <i class="fa-solid fa-microchip"></i>
           </div>
-          <p class="text-slate-400 text-sm max-w-xs">Fill out student metric values and click evaluate to run real-time inference.</p>
+          <p class="text-slate-400 text-sm max-w-xs">Fill out parameters and click run evaluation to calculate prediction.</p>
         </div>
       </div>
 
@@ -179,7 +179,7 @@ HTML_TEMPLATE = """
   </main>
 
   <footer class="py-4 text-center text-xs text-slate-600 border-t border-slate-900">
-    Deployed on Render Application Cloud
+    Deployed via Render Cloud Engine
   </footer>
 
   <script>
@@ -188,12 +188,11 @@ HTML_TEMPLATE = """
       const formData = new FormData(e.target);
       const container = document.getElementById('result-container');
 
-      // Loading state animation
       container.innerHTML = `
         <div class="animate-spin text-3xl text-indigo-400 mb-3">
           <i class="fa-solid fa-circle-notch"></i>
         </div>
-        <p class="text-slate-300 text-sm font-medium">Running inference model...</p>
+        <p class="text-slate-300 text-sm font-medium">Computing prediction...</p>
       `;
 
       try {
@@ -205,34 +204,24 @@ HTML_TEMPLATE = """
         const data = await response.json();
 
         if (data.success) {
-          const isHighPerformance = data.prediction === 1;
+          const isHigh = data.prediction === 1;
           container.innerHTML = `
             <div class="animate-pop-in flex flex-col items-center">
-              <div class="w-20 h-20 rounded-2xl ${isHighPerformance ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-lg shadow-emerald-500/10' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-lg shadow-amber-500/10'} flex items-center justify-center text-3xl mb-4">
-                <i class="fa-solid ${isHighPerformance ? 'fa-award' : 'fa-triangle-exclamation'}"></i>
+              <div class="w-20 h-20 rounded-2xl ${isHigh ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'} flex items-center justify-center text-3xl mb-4">
+                <i class="fa-solid ${isHigh ? 'fa-award' : 'fa-triangle-exclamation'}"></i>
               </div>
-              <h3 class="text-2xl font-bold ${isHighPerformance ? 'text-emerald-400' : 'text-amber-400'}">${data.result_text}</h3>
+              <h3 class="text-2xl font-bold ${isHigh ? 'text-emerald-400' : 'text-amber-400'}">${data.result_text}</h3>
               <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 bg-slate-900 border border-slate-800 rounded-lg text-xs font-mono text-slate-300">
-                <span>Class ID:</span> 
-                <span class="font-bold ${isHighPerformance ? 'text-emerald-400' : 'text-amber-400'}">${data.prediction}</span>
+                <span>Class Value:</span> 
+                <span class="font-bold ${isHigh ? 'text-emerald-400' : 'text-amber-400'}">${data.prediction}</span>
               </div>
             </div>
           `;
         } else {
-          container.innerHTML = `
-            <div class="text-rose-400 text-sm flex flex-col items-center gap-2">
-              <i class="fa-solid fa-circle-xmark text-2xl"></i>
-              <p>${data.error}</p>
-            </div>
-          `;
+          container.innerHTML = `<p class="text-rose-400 text-sm">${data.error}</p>`;
         }
       } catch (err) {
-        container.innerHTML = `
-          <div class="text-rose-400 text-sm flex flex-col items-center gap-2">
-            <i class="fa-solid fa-wifi text-2xl"></i>
-            <p>Server error or network failure.</p>
-          </div>
-        `;
+        container.innerHTML = `<p class="text-rose-400 text-sm">Failed to connect to backend server.</p>`;
       }
     });
   </script>
@@ -249,11 +238,11 @@ def predict():
     if model is None:
         return jsonify({
             'success': False,
-            'error': f'Model file ({MODEL_FILE}) could not be loaded. Ensure it exists in the root directory.'
+            'error': f'Model file {MODEL_FILE} could not be loaded on server.'
         }), 200
 
     try:
-        # Extract features in the exact expected order matching training data
+        # Features mapping matching the exact training input order
         gender = int(request.form.get('gender', 0))
         age = float(request.form.get('age', 0))
         study_hours = float(request.form.get('study_hours_per_week', 0))
@@ -264,16 +253,14 @@ def predict():
         previous_score = float(request.form.get('previous_score', 0))
         final_score = float(request.form.get('final_score', 0))
 
-        # Build feature array (1x9 matrix)
         features = np.array([[
             gender, age, study_hours, attendance,
             parent_edu, internet, extracurricular,
             previous_score, final_score
         ]])
 
-        # Execute model prediction
         prediction = model.predict(features)[0]
-        result_text = "High / Fast Learner Performance" if prediction == 1 else "Low / Slow Learner At-Risk"
+        result_text = "High / Fast Learner" if prediction == 1 else "Low / At-Risk Learner"
 
         return jsonify({
             'success': True,
